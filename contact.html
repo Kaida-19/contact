@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Contact</title>
+    <style>
+      :root {
+        --bg: #0f1724;
+        --card: #0b1220;
+        --accent: #6ee7b7;
+        --muted: gold;
+        --danger: #ff7b7b;
+        --glass: rgba(255, 255, 255, 0.03);
+        --radius: 14px;
+        --max-width: 720px;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+      }
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        background: url(bgd.jpg);
+        object-fit: fill;
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        color: black;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        width: 100%;
+        min-height: 100;
+        position: relative;
+      }
+      body::before {
+        content: "";
+        width: 100%;
+        position: absolute;
+        height: 100%;
+        background: linear-gradient(rgba(0, 0, 0, 0.491), rgba(0, 0, 0, 0.505));
+        z-index: 0.5;
+        pointer-events: none;
+      }
+
+      .card {
+        width: 100%;
+        max-width: var(--max-width);
+        background: linear-gradient(180deg, #ffffff25, #ffffff32);
+        border-radius: var(--radius);
+        padding: 28px;
+        box-shadow: 0 0 30px rgba(2, 6, 23, 0.6);
+        border: 3px solid #ffffff65;
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 24px;
+        align-items: start;
+        z-index: 999;
+      }
+
+      @media (max-width: 860px) {
+        .card {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: 20px;
+      }
+      p.lead {
+        margin: 0 0 18px 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      label {
+        font-size: 13px;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .input,
+      textarea {
+        width: 100%;
+        background: var(--glass);
+        border: 2px solid rgba(248, 246, 246, 0.541);
+        color: inherit;
+        padding: 12px 14px;
+        border-radius: 10px;
+        outline: none;
+        font-size: 14px;
+        transition: box-shadow 0.15s, border-color 0.15s;
+        box-shadow: 0 10px 30px black;
+      }
+      .input:hover,
+      textarea:hover{
+        box-shadow: 0 6px 18px rgba(4, 139, 201, 0.824);
+      }
+      .input:focus,
+      textarea:focus {
+        box-shadow: 0 6px 18px rgba(14, 165, 233, 0.06);
+        border-color: rgba(110, 231, 183, 0.12);
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        border-bottom: 3px solid #000000;
+      }
+      textarea {
+        min-height: 140px;
+        resize: vertical;
+      }
+
+      .row {
+        display: flex;
+        gap: 12px;
+      }
+      .btn {
+        border: 0;
+        background: linear-gradient(90deg, var(--accent), #7ce7e0);
+        color: #012018;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 26px rgba(110, 231, 183, 0.07);
+      }
+      .btn[disabled] {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .help {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Validation styles */
+      .field-group {
+        display: flex;
+        flex-direction: column;
+      }
+      .error {
+        color: var(--danger);
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .valid {
+        color: var(--accent);
+        font-size: 12px;
+        margin-top: 6px;
+      }
+
+      /* Flash/toast messages */
+      .toast-wrap {
+        position: fixed;
+        right: 20px;
+        top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 9999;
+      }
+      .toast {
+        min-width: 260px;
+        max-width: 360px;
+        background: #08121a;
+        border-radius: 12px;
+        padding: 12px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+        transition: all 0.28s cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      .toast.success {
+        border-left: 4px solid var(--accent);
+      }
+      .toast.error {
+        border-left: 4px solid var(--danger);
+      }
+      .toast .t-title {
+        font-weight: 700;
+      }
+      .toast .t-body {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* Sidebar card */
+      .info {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 18px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+      }
+      .muted-sm {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      footer {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <section>
+        <h1>Send us a message</h1>
+        <p class="lead">
+          Fill the form and we'll get back to you. Strong client-side validation
+          with accessible flash messages.
+        </p>
+
+        <form id="contactForm" novalidate>
+          <div class="field-group">
+            <label for="name">Full name</label>
+            <input
+              id="name"
+              name="name"
+              class="input"
+              type="text"
+              inputmode="text"
+              autocomplete="name"
+              aria-describedby="nameHelp"
+              required
+            />
+            <div id="nameHelp" class="help">
+              8–60 characters, letters, spaces, apostrophes and hyphens allowed
+            </div>
+            <div class="error" id="err-name" aria-live="polite"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              class="input"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              required
+            />
+            <div class="help">We'll only use this to reply to you.</div>
+            <div class="error" id="err-email" aria-live="polite"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="message">Message</label>
+            <textarea
+              id="message"
+              name="message"
+              required
+              minlength="20"
+              maxlength="2000"
+              aria-describedby="msgHelp"
+            ></textarea>
+            <div id="msgHelp" class="help">
+              20–2000 characters. No HTML tags allowed.
+            </div>
+            <div class="error" id="err-message" aria-live="polite"></div>
+          </div>
+
+          <div
+            class="row"
+            style="justify-content: space-between; align-items: center"
+          >
+            <div class="muted-sm">All fields required</div>
+            <div style="display: flex; gap: 8px">
+              <button
+                type="reset"
+                class="btn"
+                id="resetBtn"
+                style="
+                  background: transparent;
+                  color: var(--muted);
+                  font-weight: 600;
+                  border: 1px solid rgba(255, 255, 255, 0.03);
+                "
+              >
+                Reset
+              </button>
+              <button type="submit" class="btn" id="submitBtn">
+                Send message
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <footer>Made with ❤️</footer>
+      </section>
+
+      <aside class="info" aria-label="Form information">
+        <h2 style="margin: 0 0 8px 0; font-size: 16px">Form rules</h2>
+        <p class="muted-sm">This form enforces:</p>
+        <ul class="muted-sm">
+          <li>Strong name regex (no digits or symbols other than '- and ')</li>
+          <li>Message length and sanitization against tags</li>
+        </ul>
+
+        <div style="height: 12px"></div>
+        <div class="muted-sm">
+          <strong>Pro tip:</strong> On server, re-validate everything and use
+          CSRF / rate-limiting and CAPTCHA for public forms.
+        </div>
+      </aside>
+
+      <!-- Toast container -->
+      <div
+        class="toast-wrap"
+        id="toasts"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+    </main>
+
+    <script>
+      // Utilities
+      const q = (sel) => document.querySelector(sel);
+      const nameInput = q("#name");
+      const emailInput = q("#email");
+      const messageInput = q("#message");
+      const form = q("#contactForm");
+      const submitBtn = q("#submitBtn");
+      const resetBtn = q("#resetBtn");
+
+      // Error nodes
+      const errName = q("#err-name");
+      const errEmail = q("#err-email");
+      const errMessage = q("#err-message");
+
+      // Regex and rules
+      const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ'\- ]{2,60}$/u;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const tagRegex = /<[^>]*>/g; // simple tag detector
+
+      // Debounce helper
+      function debounce(fn, ms = 220) {
+        let t;
+        return (...args) => {
+          clearTimeout(t);
+          t = setTimeout(() => fn(...args), ms);
+        };
+      }
+
+      function showError(node, message) {
+        node.textContent = message;
+        node.previousElementSibling?.setAttribute("aria-invalid", "true");
+      }
+      function clearError(node) {
+        node.textContent = "";
+        node.previousElementSibling?.removeAttribute("aria-invalid");
+      }
+
+      // Live validation handlers
+      function validateName() {
+        const val = nameInput.value.trim();
+        if (!val) {
+          showError(errName, "Name is required");
+          return false;
+        }
+        if (val.length < 2) {
+          showError(errName, "Name must be at least 2 characters");
+          return false;
+        }
+        if (val.length > 60) {
+          showError(errName, "Name must be 60 characters or less");
+          return false;
+        }
+        if (!nameRegex.test(val)) {
+          showError(errName, "Invalid characters in name");
+          return false;
+        }
+        clearError(errName);
+        return true;
+      }
+
+      function validateEmail() {
+        const val = emailInput.value.trim();
+        if (!val) {
+          showError(errEmail, "Email is required");
+          return false;
+        }
+        if (val.length > 254) {
+          showError(errEmail, "Email is too long");
+          return false;
+        }
+        if (!emailRegex.test(val)) {
+          showError(errEmail, "Please enter a valid email address");
+          return false;
+        }
+        clearError(errEmail);
+        return true;
+      }
+
+      function validateMessage() {
+        const val = messageInput.value.trim();
+        if (!val) {
+          showError(errMessage, "Message is required");
+          return false;
+        }
+        if (val.length < 20) {
+          showError(errMessage, "Message must be at least 20 characters");
+          return false;
+        }
+        if (val.length > 2000) {
+          showError(errMessage, "Message is too long");
+          return false;
+        }
+        if (tagRegex.test(val)) {
+          showError(errMessage, "HTML tags are not allowed");
+          return false;
+        }
+        clearError(errMessage);
+        return true;
+      }
+
+      // Hook live validation
+      nameInput.addEventListener("input", debounce(validateName));
+      emailInput.addEventListener("input", debounce(validateEmail));
+      messageInput.addEventListener("input", debounce(validateMessage));
+
+      // Toast system
+      const toastWrap = q("#toasts");
+      function makeToast({
+        title = "",
+        body = "",
+        type = "success",
+        ttl = 4500,
+      }) {
+        const div = document.createElement("div");
+        div.className = `toast ${type}`;
+        div.innerHTML = `<div class="t-title">${escapeHtml(
+          title
+        )}</div><div class="t-body">${escapeHtml(body)}</div>`;
+        toastWrap.appendChild(div);
+        // trigger animation
+        requestAnimationFrame(() => div.classList.add("show"));
+        const timeout = setTimeout(() => hideToast(div), ttl);
+        div.addEventListener("click", () => {
+          clearTimeout(timeout);
+          hideToast(div);
+        });
+        return div;
+      }
+      function hideToast(el) {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 280);
+      }
+
+      // Basic escape to avoid injecting HTML into toasts
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c])
+        );
+      }
+
+      // Simulated submitting function (replace with fetch to your API)
+      function simulateSend(data) {
+        // disable button
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending…";
+        return new Promise((resolve) =>
+          setTimeout(() => {
+            // pretend success 92% of the time
+            const ok = Math.random() < 0.92;
+            resolve({ ok, id: Date.now() });
+          }, 900)
+        );
+      }
+
+      // Focus management: move focus to first invalid field
+      function focusFirstInvalid() {
+        if (errName.textContent) {
+          nameInput.focus();
+          return;
+        }
+        if (errEmail.textContent) {
+          emailInput.focus();
+          return;
+        }
+        if (errMessage.textContent) {
+          messageInput.focus();
+          return;
+        }
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        // run validators synchronously
+        const vName = validateName();
+        const vEmail = validateEmail();
+        const vMsg = validateMessage();
+        if (!(vName && vEmail && vMsg)) {
+          focusFirstInvalid();
+          makeToast({
+            title: "Validation error",
+            body: "Please fix the highlighted fields and try again.",
+            type: "error",
+            ttl: 4000,
+          });
+          return;
+        }
+
+        // Gather sanitized values
+        const payload = {
+          name: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          message: messageInput.value.trim().replace(tagRegex, ""),
+        };
+
+        try {
+          const res = await simulateSend(payload);
+          if (res.ok) {
+            makeToast({
+              title: "Message sent",
+              body: "Thanks — we received your message.",
+              type: "success",
+              ttl: 4500,
+            });
+            form.reset();
+          } else {
+            makeToast({
+              title: "Send failed",
+              body: "Could not send message — please try again later.",
+              type: "error",
+              ttl: 4500,
+            });
+          }
+        } catch (err) {
+          makeToast({
+            title: "Error",
+            body: "Unexpected error. Check your connection.",
+            type: "error",
+            ttl: 4500,
+          });
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send message";
+        }
+      });
+
+      // Clean up errors on reset
+      resetBtn.addEventListener("click", () => {
+        clearError(errName);
+        clearError(errEmail);
+        clearError(errMessage);
+        nameInput.focus();
+      });
+
+      // Optional: show helpful example when page loads
+      window.addEventListener("load", () => {
+        // small accessibility hint toast
+        makeToast({
+          title: "Tip",
+          body: "This is a client-side demo. Server-side validation is still required.",
+          type: "success",
+          ttl: 3500,
+        });
+      });
+    </script>
+  </body>
+</html>
